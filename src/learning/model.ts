@@ -46,7 +46,7 @@ export const emptyLearning = (): LearningState => ({
 export function loadLearning(): LearningState {
   try {
     const raw = localStorage.getItem('academy:learning');
-    if (raw) {
+    if (raw && raw.length <= 500000) {
       const parsed = learningSchema.safeParse(JSON.parse(raw));
       if (parsed.success) return parsed.data;
     }

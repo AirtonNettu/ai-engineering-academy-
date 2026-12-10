@@ -25,6 +25,7 @@ describe('links Markdown reais, incluindo definições e títulos', () => {
       'inexistente',
       '../rag',
       '//outro.example/path',
+      '/\\outro.example/path',
       'javascript:alert(1)',
       'data:text/html,oi',
     ]) {

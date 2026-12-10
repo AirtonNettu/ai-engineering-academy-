@@ -17,6 +17,8 @@ export function readProgress(): Record<string, boolean> {
   const value = readPreference<unknown>('progress', {});
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(
-    Object.entries(value).filter(([, v]) => typeof v === 'boolean'),
+    Object.entries(value).filter(
+      ([k, v]) => /^[a-z][a-z0-9-]*$/.test(k) && typeof v === 'boolean',
+    ),
   );
 }

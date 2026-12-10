@@ -73,7 +73,10 @@ export function validateMarkdownLinks(
       target,
       `https://academy.invalid/capitulos/${chapterId || ''}`,
     );
-    if (!publicRoutes.includes(url.pathname))
+    if (
+      url.origin !== 'https://academy.invalid' ||
+      !publicRoutes.includes(url.pathname)
+    )
       throw Error(`Link interno inválido: ${target}`);
     if (!url.hash) continue;
     let headings: string[];

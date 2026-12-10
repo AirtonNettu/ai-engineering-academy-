@@ -7,6 +7,13 @@ class Settings(BaseModel):
     model: str = Field(default="llama3.2:3b", min_length=1, max_length=200)
     timeout_seconds: float = Field(default=60, gt=0, le=300)
 
+    @field_validator("base_url")
+    @classmethod
+    def clean_base_url(cls, value: HttpUrl) -> HttpUrl:
+        if value.username or value.password or value.query or value.fragment:
+            raise ValueError("base_url não pode conter credenciais, query ou fragmento")
+        return value
+
     @field_validator("model")
     @classmethod
     def nonblank_model(cls, value: str) -> str:

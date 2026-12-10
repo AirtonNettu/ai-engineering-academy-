@@ -112,27 +112,31 @@ for (const [path, title, description] of [...routes, ...privateRoutes]) {
   let head = template
     .replace(
       /<title>.*?<\/title>/,
-      `<title>${escape(title)} — IA Engineer Academy</title>`,
+      () => `<title>${escape(title)} — IA Engineer Academy</title>`,
     )
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
-      `<meta name="description" content="${escape(description)}"/>`,
+      () => `<meta name="description" content="${escape(description)}"/>`,
     )
     .replace(
       /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
-      `<meta property="og:title" content="${escape(title)} — IA Engineer Academy"/>`,
+      () =>
+        `<meta property="og:title" content="${escape(title)} — IA Engineer Academy"/>`,
     )
     .replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/,
-      `<meta property="og:description" content="${escape(description)}"/>`,
+      () =>
+        `<meta property="og:description" content="${escape(description)}"/>`,
     )
     .replace(
       /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
-      `<meta property="og:image" content="${origin ? new URL('/social-card.png', origin).href : '/social-card.png'}"/>`,
+      () =>
+        `<meta property="og:image" content="${escape(origin ? new URL('/social-card.png', origin).href : '/social-card.png')}"/>`,
     )
     .replace(
       '</head>',
-      `${indexable && url ? `<link rel="canonical" href="${escape(url)}"/><meta property="og:url" content="${escape(url)}"/>` : '<meta name="robots" content="noindex, follow"/>'}</head>`,
+      () =>
+        `${indexable && url ? `<link rel="canonical" href="${escape(url)}"/><meta property="og:url" content="${escape(url)}"/>` : '<meta name="robots" content="noindex, follow"/>'}</head>`,
     );
   if (path.startsWith('/capitulos/')) {
     const chapter = catalog.chapters.find(

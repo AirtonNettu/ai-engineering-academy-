@@ -37,8 +37,10 @@ for (const file of files(root)) {
     checked++;
     if (/^https?:\/\//.test(href)) {
       const url = new URL(href);
-      if (url.username || url.password)
+      if (url.username || url.password) {
         errors.push(`${file}: credenciais em URL`);
+        continue;
+      }
       external.add(url.href.split('#')[0]);
       continue;
     }
@@ -59,7 +61,14 @@ for (const file of files(root)) {
   }
 }
 // Fontes versionadas também participam da auditoria externa.
-for (const path of ['content/catalog.json', 'content/flashcards.json']) {
+for (const path of [
+  'content/catalog.json',
+  'content/flashcards.json',
+  'content/research/papers.json',
+  'content/research/models-datasets.json',
+  'content/observatory/benchmarks.json',
+  'content/observatory/systems.json',
+]) {
   const visit = (value: unknown): void => {
     if (typeof value === 'string' && /^https:\/\//.test(value))
       external.add(new URL(value).href.split('#')[0]);
@@ -76,7 +85,22 @@ if (errors.length) {
 console.log(
   `${checked} links Markdown locais/formato verificados; ${external.size} URLs externas identificadas.`,
 );
-if (process.argv.includes('--external')) {
+function isBlockedExternalHost(rawUrl: string): boolean {
+  const { protocol, hostname, username, password } = new URL(rawUrl);
+  if (protocol !== 'https:' || username || password) return true;
+  const host = hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  if (
+    host === 'localhost' ||
+    host === '::1' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  )
+    return true;
+  if (/^127\.|^10\.|^192\.168\.|^169\.254\.|^0\./.test(host)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
+  return false;
+}
+if (!errors.length && process.argv.includes('--external')) {
   const queue = [...external].sort();
   const results: {
     url: string;
@@ -88,9 +112,18 @@ if (process.argv.includes('--external')) {
     Array.from({ length: 6 }, async () => {
       while (queue.length) {
         const url = queue.shift()!;
+        if (isBlockedExternalHost(url)) {
+          results.push({
+            url,
+            status: null,
+            error:
+              'URL externa bloqueada pela política (HTTPS público obrigatório)',
+          });
+          continue;
+        }
         try {
           const response = await fetch(url, {
-            redirect: 'follow',
+            redirect: 'manual',
             signal: AbortSignal.timeout(8000),
           });
           results.push({

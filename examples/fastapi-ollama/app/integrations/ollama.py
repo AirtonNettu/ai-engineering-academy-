@@ -1,6 +1,9 @@
 import httpx
 
 
+MAX_UPSTREAM_RESPONSE_BYTES = 2 * 1024 * 1024
+
+
 class ServiceError(Exception):
     def __init__(self, status: int, detail: str):
         self.status = status
@@ -21,6 +24,8 @@ class OllamaService:
                       "messages": [{"role": "user", "content": message}]},
             )
             response.raise_for_status()
+            if len(response.content) > MAX_UPSTREAM_RESPONSE_BYTES:
+                raise ValueError("Resposta upstream excede o limite permitido")
             answer = response.json()["message"]["content"]
             if not isinstance(answer, str) or not answer.strip():
                 raise ValueError("Conteúdo ausente")
