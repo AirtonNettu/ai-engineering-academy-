@@ -8,13 +8,13 @@ export function scheduleReview(
   if (!Number.isSafeInteger(now) || now < 0 || now > 253400000000000)
     throw Error('Relógio inválido');
   const prev = previous ? cardStateSchema.parse(previous) : undefined;
-  const streak = correct ? (prev?.streak || 0) + 1 : 0;
+  const streak = correct ? Math.min(1000000, (prev?.streak || 0) + 1) : 0;
   const intervalDays = correct
     ? intervals[Math.min(streak - 1, intervals.length - 1)]
     : 0;
   return cardStateSchema.parse({
-    correct: (prev?.correct || 0) + (correct ? 1 : 0),
-    incorrect: (prev?.incorrect || 0) + (correct ? 0 : 1),
+    correct: Math.min(1000000, (prev?.correct || 0) + (correct ? 1 : 0)),
+    incorrect: Math.min(1000000, (prev?.incorrect || 0) + (correct ? 0 : 1)),
     streak,
     intervalDays,
     dueAt: now + (correct ? intervalDays * 86400000 : 600000),

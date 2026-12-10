@@ -145,27 +145,29 @@ const index: SearchItem[] = [
     })),
   ),
 ];
+const normalizedIndex = index.map((item) => ({
+  item,
+  title: normalize(item.title),
+  body: normalize(`${item.description} ${item.terms}`),
+  full: normalize(`${item.title} ${item.description} ${item.terms}`),
+}));
+
 export function search(query: string): SearchItem[] {
-  const words = normalize(query).trim().split(/\s+/).filter(Boolean);
+  const words = [
+    ...new Set(
+      normalize(query.slice(0, 200)).trim().split(/\s+/).filter(Boolean),
+    ),
+  ].slice(0, 16);
   if (!words.length) return [];
-  return index
-    .map((item) => ({
+  return normalizedIndex
+    .filter(({ full }) => words.every((w) => full.includes(w)))
+    .map(({ item, title, body }) => ({
       item,
       score: words.reduce(
-        (s, w) =>
-          s +
-          (normalize(item.title).includes(w) ? 3 : 0) +
-          (normalize(`${item.description} ${item.terms}`).includes(w) ? 1 : 0),
+        (s, w) => s + (title.includes(w) ? 3 : 0) + (body.includes(w) ? 1 : 0),
         0,
       ),
     }))
-    .filter(({ item }) =>
-      words.every((w) =>
-        normalize(`${item.title} ${item.description} ${item.terms}`).includes(
-          w,
-        ),
-      ),
-    )
     .sort((a, b) => b.score - a.score)
     .map((r) => r.item);
 }

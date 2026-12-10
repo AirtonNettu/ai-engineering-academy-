@@ -21,8 +21,10 @@ export function Markdown({ source }: { source: string }) {
         h2: ({ children }) => <h2 id={slug(plain(children))}>{children}</h2>,
         h3: ({ children }) => <h3 id={slug(plain(children))}>{children}</h3>,
         a: ({ href, children }) =>
-          href?.startsWith('/') ? (
+          href?.startsWith('/') && !href.startsWith('//') ? (
             <Link to={href}>{children}</Link>
+          ) : href?.startsWith('#') ? (
+            <a href={href}>{children}</a>
           ) : (
             <a href={href} target="_blank" rel="noopener noreferrer">
               {children}

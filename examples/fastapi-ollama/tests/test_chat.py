@@ -64,8 +64,17 @@ def test_invalid_upstream_becomes_safe_bad_gateway(response):
 
 
 @pytest.mark.parametrize('settings', [dict(base_url='file:///etc/passwd'),
+                                      dict(base_url='http://user:pass@127.0.0.1:11434'),
                                       dict(timeout_seconds=0),
                                       dict(model=''), dict(timeout_seconds=9999)])
 def test_invalid_configuration(settings):
     with pytest.raises(ValueError):
         Settings(**settings)
+
+
+def test_oversized_body_returns_413_without_calling_model():
+    def upstream(_):
+        pytest.fail('Ollama não deve ser chamado para payload > 32 KiB')
+    with client_for(upstream) as client:
+        response = client.post('/api/chat', json={'message': ' ' * 40000})
+        assert response.status_code == 413

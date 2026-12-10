@@ -88,8 +88,13 @@ describe('armazenamento, relógio e contratos nas fronteiras', () => {
       });
     expect(persistLearning(emptyLearning())).toBe(false);
     set.mockRestore();
-    localStorage.setItem('academy:progress', JSON.stringify({ rag: true }));
+    localStorage.setItem(
+      'academy:progress',
+      JSON.stringify({ rag: true, INVALID_KEY: true }),
+    );
     localStorage.setItem('academy:learning', JSON.stringify({ version: 999 }));
+    expect(loadLearning().reading).toEqual({ rag: true });
+    localStorage.setItem('academy:learning', ' '.repeat(500001));
     expect(loadLearning().reading).toEqual({ rag: true });
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new DOMException('Blocked', 'SecurityError');
@@ -128,6 +133,13 @@ describe('armazenamento, relógio e contratos nas fronteiras', () => {
     ).toBe(253400000000000);
     const card = scheduleReview(undefined, false, now);
     expect(() => scheduleReview({ ...card, streak: 1 }, true, now)).toThrow();
+    const maxed = scheduleReview(
+      { ...card, correct: 1000000, streak: 1000000, incorrect: 1000000 },
+      true,
+      now,
+    );
+    expect(maxed.correct).toBe(1000000);
+    expect(maxed.streak).toBe(1000000);
     expect(reviewStats({ untouched: { ...card, incorrect: 0 } }).studied).toBe(
       0,
     );

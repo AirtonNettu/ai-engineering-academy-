@@ -9,5 +9,7 @@ test-results/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 *.tsbuildinfo
 coverage/
